@@ -73,7 +73,7 @@ Rather than one overloaded session, responsibilities are split:
 - **`skill-gen-master`** — builds tools/skills.
 - **`*-developer`** — per-service implementation, each confined to its lane.
 
-This is what removed the "everything funnels through one session" bottleneck.
+This is what eased the "everything funnels through one session" bottleneck.
 
 These are the original team's names. What the harness separates is the kind of session: a **lead** session
 (총괄) takes no implementation work and connects the human with other sessions or handles project-wide work; a
@@ -139,7 +139,7 @@ code**, because they were tightly coupled to the project's database, document sy
 
 1. **Scenario verification (TEST).** Specs couldn't be trusted verbatim, so each E2E scenario was triaged
    against the actual code: **A** match → run, **B** mismatch → correct then run, **C** not-implemented →
-   exclude, **D** out-of-scope → exclude, **E** needs-data → build dataset/stub. Remaining scenarios were run
+   implemented later in a batch, **D** out-of-scope → exclude, **E** needs-data → build dataset/stub. Remaining scenarios were run
    and captured with Playwright, batched overnight. Result: 26 of 34 screens verified, the rest handed over as
    explicitly unverified.
 
