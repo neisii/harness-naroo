@@ -20,7 +20,7 @@ The harness was used on a real next-generation quasi-public commerce build (2026
 - The AI committed or deleted files without asking.
 - The more sessions there were, the more every approval request piled onto one person.
 
-A rule was added each time. On that project the harness helped **deliver 34 screens about a month ahead of schedule** and grew to **13 rules, 27 skills, and 31 tools**. It ran 7 AI sessions with separate roles (QA, rule maintenance, tool building, per-service implementation), with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
+A rule was added each time. On that project the harness helped **implement 34 screens about a month ahead of schedule** and grew to **13 rule documents, 27 skills, and 31 tools**. It ran 7 role sessions (decisions, rule maintenance, tool building, and others) plus one implementation session per service, with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
 
 ## Who it's for
 
