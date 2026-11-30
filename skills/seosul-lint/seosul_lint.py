@@ -24,6 +24,10 @@
   잡는다('축소'·'구축'·'수축' 은 안 잡는다).
 - '~다' 로 끝나는 동사형 검색어(예: '박다'): 어간(박) 에 활용 어미(다·는·아·았·은·고…)가 붙은 꼴을 잡는다
   (박는다·박았다·못박아·박아넣는다). 어간이 1글자면 앞 경계도 요구해 '박스'·'박물관' 은 안 잡는다.
+
+예외어: 사전 파일의 '## 예외어' 아래 표(`| 금칙어 | 예외어 | 메모 |`)에 적은 말 안에 든 금칙어는 잡지 않는다.
+두 낱말의 경계에 금칙어 글자가 걸치는 경우를 위한 것이다(예: '구분해' 의 '분해', '미검증분' 의 '증분').
+예외어는 '/'·'·' 로 여럿 적는다. 이 절이 없는 사전도 그대로 쓸 수 있다.
 """
 import argparse
 import json
@@ -80,8 +84,45 @@ def parse_dictionary(path):
     return entries
 
 
-def build_matchers(entries):
-    """(정규식, 검색어, 대안) 목록."""
+def parse_exceptions(path):
+    """'## 예외어' 표를 읽어 {금칙어: [예외어, ...]} 를 돌려준다. 절이 없으면 빈 dict."""
+    with open(path, encoding='utf-8') as f:
+        lines = f.read().split('\n')
+    start = None
+    for i, line in enumerate(lines):
+        if line.startswith('## 예외어'):
+            start = i + 1
+            break
+    if start is None:
+        return {}
+    out = {}
+    in_table = False
+    for line in lines[start:]:
+        s = line.strip()
+        if s.startswith('## '):
+            break
+        if not s.startswith('|'):
+            if in_table:
+                break
+            continue
+        in_table = True
+        cells = [c.strip() for c in s.strip('|').split('|')]
+        if len(cells) < 2 or cells[0] in ('금칙어', '') or not cells[0].strip('-: '):
+            continue  # 헤더·구분선
+        term = cells[0].replace('**', '').replace('`', '').strip()
+        words = [w.strip().replace('`', '') for w in re.split(r'[/·]', cells[1].replace('**', '')) if w.strip()]
+        if words:
+            out.setdefault(term, []).extend(words)
+    return out
+
+
+def build_matchers(entries, exceptions=None):
+    """(정규식, 검색어, 대안, 예외어 목록) 목록. 예외어는 그 검색어가 실제로 잡는 말만 남긴다."""
+    exceptions = exceptions or {}
+    known = {t for e in entries for t in e['terms']}
+    for term in exceptions:
+        if term not in known:
+            print('경고: 예외어 표의 금칙어 "%s" 가 사전에 없습니다' % term, file=sys.stderr)
     out = []
     for e in entries:
         for t in e['terms']:
@@ -96,7 +137,14 @@ def build_matchers(entries):
                 pat = r'(?<![%s0-9A-Za-z])%s(?:(?![%s])|%s)' % (HANGUL, esc, HANGUL, PARTICLES)
             else:
                 pat = esc
-            out.append((re.compile(pat), t, e['suggestion']))
+            rx = re.compile(pat)
+            excs = []
+            for w in exceptions.get(t, []):
+                if rx.search(w):
+                    excs.append(re.compile(re.escape(w)))
+                else:
+                    print('경고: 예외어 "%s" 에 금칙어 "%s" 가 들어 있지 않습니다' % (w, t), file=sys.stderr)
+            out.append((rx, t, e['suggestion'], excs))
     return out
 
 
@@ -143,8 +191,11 @@ def find_emoji(line):
 def scan_line(line, matchers):
     """한 줄의 위반 [(col0, 범주, 매치, 용어, 대안)] (같은 위치·범주 중복 제거)."""
     hits, seen = [], set()
-    for rx, term, sugg in matchers:
+    for rx, term, sugg, excs in matchers:
+        covered = [(x.start(), x.end()) for ex in excs for x in ex.finditer(line)]
         for m in rx.finditer(line):
+            if any(a <= m.start() and m.end() <= b for a, b in covered):
+                continue  # 예외어 안에 든 금칙어
             key = (m.start(), CAT_TERM, term)
             if key in seen:
                 continue
@@ -204,6 +255,11 @@ def selftest(matchers):
     for bad in ('못박는다', '규칙으로 박는다', '박았다', '박아넣는다', '재조립', '하네스 지배', '축은'):
         assert CAT_TERM in cats(bad), '미탐지: ' + bad
     assert CAT_EMOJI in cats('경고 ⚠️'), 'VS16 이모지 미탐지'
+    # 예외어: 낱말 경계에 걸친 금칙어는 건너뛰고, 같은 줄의 진짜 금칙어는 잡는다
+    for ok in ('사실과 추정을 구분해 쓴다', '미검증분', '부분배포', '레버리지'):
+        assert not cats(ok), '예외어 오탐: ' + ok
+    for bad in ('작업을 분해해서', '첫 증분', '구분해 두고 분해한다'):
+        assert CAT_TERM in cats(bad), '예외어 뒤 미탐지: ' + bad
     print('selftest OK')
 
 
@@ -223,7 +279,7 @@ def main(argv):
             pass
 
     try:
-        matchers = build_matchers(parse_dictionary(a.dict))
+        matchers = build_matchers(parse_dictionary(a.dict), parse_exceptions(a.dict))
     except Exception as e:
         print('[오류] 사전을 읽지 못했습니다: %s' % e, file=sys.stderr)
         return 2
