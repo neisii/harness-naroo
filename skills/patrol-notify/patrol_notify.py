@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Copyright 2026 Baek Ga-hui (neisii) - https://github.com/neisii/harness-naroo
+# Copyright 2026 BAEK Gahui (neisii) - https://github.com/neisii/harness-naroo
 # SPDX-License-Identifier: Apache-2.0
 """patrol-notify — "사람 응답 대기" 항목을 백오프 간격으로 OS 알림(os-notify)으로 알리는 결정론적 스크립트.
 

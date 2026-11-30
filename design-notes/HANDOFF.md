@@ -156,11 +156,12 @@
 
 판단이 안 서면(사용자가 직접 설치·업데이트했을 수 있음) 사용자에게 묻고 적는다. 다음 세션은 SessionStart 훅 안내 2번에 따라 이 줄을 읽는다.
 
-리로드: 불필요 (2026-11-30 스킬 배포본 사전 `skills/seosul-lint/번역투-교정사전.md`에 46~48번을 더했지만 `plugin.json` 버전을 올리지 않아 설치본 0.2.1에는 들어가지 않는다 — 지금 리로드해도 바뀌는 것 없음. 다음 판에서 버전 올림 → push → `claude plugin update` → `/reload-plugins`로 반영). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
+리로드: 불필요 (2026-11-30 저작자 영문 표기를 여권식 `BAEK Gahui`로 바꾸며 plugin.json·marketplace.json·스킬·예제 스크립트 머리말도 고쳤고, 스킬 배포본 사전 `skills/seosul-lint/번역투-교정사전.md`에 46~48번을 더했지만 `plugin.json` 버전을 올리지 않아 설치본 0.2.1에는 들어가지 않는다 — 지금 리로드해도 바뀌는 것 없음. 다음 판에서 버전 올림 → push → `claude plugin update` → `/reload-plugins`로 반영). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
 
 **현재 상태(2026-11-30 월):** `main`은 원격과 같음. 비공개 포트폴리오 저장소에서 원래 사업(SI) 사실을 스킬 인벤토리로 다듬으며 하네스 공개 문서와 다른 곳이 나와 고침(모두 문서, 플러그인 버전 영향 없음).
 - PR #12(`87dc052`): README·README.en·docs/overview-en을 원래 사업 사실에 맞춤 — 화면 34개는 "납품"이 아니라 구현을 한 달가량 앞당김(검증은 26개까지), 규칙 문서 13개, 역할 세션 7개(결정·규칙 관리·도구 제작 등)+서비스별 구현 세션(원래 시스템은 MSA, 서비스마다 별도 Spring Boot 프로젝트), overview-en의 시나리오 분류 C(미구현)는 제외가 아니라 나중에 일괄 구현, 병목은 removed → eased. 사실 원장은 비공개 포트폴리오 저장소 `facts/ai-dlc-si.md`.
 - PR #13(`21329e4`): 번역투 사전 46(N단계·단계화를 종류·대책 셀 때 쓰는 것)·47(~하에)·48(합산을 파일·커밋에 쓰는 것) 추가, 38에 비-·미- 접두 줄임말 보강. 출처는 스킬 인벤토리 새 맥락 점검. 스킬 배포본 사본도 같게 맞춤(설치본 반영은 다음 버전 올림 때).
+- PR(저작자 표기): 저작자 영문 표기 `Baek Ga-hui` → 여권식 `BAEK Gahui`(README·README.en·NOTICE·plugin.json·marketplace.json·스킬·예제 머리말 23곳, 사용자 결정 2026-11-30). 지난 작업 기록(design-notes/tasks)은 기록이라 그대로. 설치본은 다음 버전 올림 때 반영.
 - 알아 둘 것: `buyer-portal`·`contract-service` 같은 서비스 이름은 공개 때 익명화한 자리 표시 이름이다(NOTICE.md). 원래 이름처럼 인용하지 않는다.
 - backlog 후보(사용자 결정 전): seosul-lint 오탐 — 두 글자 이상 금칙어를 앞뒤 경계 없이 부분 문자열로 찾아 "미검증분" 안의 "증분"이 걸림(`build_matchers`의 `pat = esc`). "~분"(몫)이 붙는 말(검증분·일정분·잔여분)에서 되풀이될 수 있다. 고치면 스킬 코드가 바뀌므로 버전 올림이 필요.
 - 다음 하네스 작업은 사용자와 정한다. 후보는 T17~T21, 0.3.0, 위 린터 오탐.

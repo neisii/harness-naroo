@@ -1,4 +1,4 @@
-# Copyright 2026 Baek Ga-hui (neisii) - https://github.com/neisii/harness-naroo
+# Copyright 2026 BAEK Gahui (neisii) - https://github.com/neisii/harness-naroo
 # SPDX-License-Identifier: Apache-2.0
 # 가이드 9장 실습: 각자 통과한 두 브랜치가, 충돌 없이 합쳐진 뒤 깨진다.
 # 실행: bash examples/merge_break_demo.sh
