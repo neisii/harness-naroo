@@ -30,15 +30,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.par
 # 서술 린터의 알려진 오탐: (파일 끝부분, 줄 번호 없이 단어)
 KNOWN_LINT_FP = [
     ('04-브랜치전략-이중실적장부.md', '도장'),
-    ('05-검증-통합-릴리스결정.md', '분배'),
     ('논제-backlog.md', None),
     ('QUICKSTART.md', None),
     ('README.md', '당신'),
     ('12단계-워크트리사용규칙.md', '조립'),
     ('00-핵심규칙요약.md', '조립'),
     ('seosul-lint/SKILL.md', None),        # 린터가 잡는 단어를 예로 든 문서
-    ('6단계-Agent간소통규칙.md', '분해'),   # '구분해'의 부분 일치
-    ('pending-status-check/SKILL.md', '분해'),
 ]
 
 
