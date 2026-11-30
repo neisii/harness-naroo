@@ -1,4 +1,4 @@
-# Copyright 2026 Baek Ga-hui (neisii) - https://github.com/neisii/harness-naroo
+# Copyright 2026 BAEK Gahui (neisii) - https://github.com/neisii/harness-naroo
 # SPDX-License-Identifier: Apache-2.0
 """Create a work branch + sparse worktree (AI-DLC step 12: WT-02/WT-03/WT-06).
 

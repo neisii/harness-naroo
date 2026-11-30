@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Copyright 2026 Baek Ga-hui (neisii) - https://github.com/neisii/harness-naroo
+# Copyright 2026 BAEK Gahui (neisii) - https://github.com/neisii/harness-naroo
 # SPDX-License-Identifier: Apache-2.0
 """session-wake — 이름으로 bg 세션을 복사본 없이 깨운다.
 
