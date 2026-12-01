@@ -20,7 +20,9 @@ The harness was used on a real next-generation quasi-public commerce build (2026
 - The AI committed or deleted files without asking.
 - The more sessions there were, the more every approval request piled onto one person.
 
-A rule was added each time. On that project the harness helped **implement 34 screens about a month ahead of schedule** and grew to **13 rule documents, 27 skills, and 31 tools**. It ran 7 role sessions (decisions, rule maintenance, tool building, and others) plus one implementation session per service, with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
+The project ran on separate networks for development and deployment. Changes were extracted from commits as files and carried over to the internal network, and work counted as done only once it was live there. So merging happened twice: once on the development network, and again when moving to the internal network. File extraction used a separate tool, [git-deploy-extractor](https://github.com/neisii/git-deploy-extractor).
+
+Each time one of these problems came up, a rule was added. On that project the harness helped **implement 34 screens about a month ahead of schedule** and grew to **13 rule documents, 27 skills, and 31 tools**. It ran 7 role sessions (decisions, rule maintenance, tool building, and others) plus one implementation session per service, with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
 
 ## Who it's for
 
@@ -195,7 +197,7 @@ Each version adds one bundle of features you can turn on or leave off.
 | Version | What | Status |
 |---|---|---|
 | 0.1.x | The discipline one session keeps (human gates, quoted evidence, reversibility check, commit safety, writing rules) | Published |
-| 0.2.0 | Splitting work across sessions (small mode), narrow delegation (optional), beginner guidebook | This release |
+| 0.2.x | Splitting work across sessions (small mode), narrow delegation (optional), beginner guidebook; 0.2.1 and 0.2.2 are fix releases | This release (0.2.2) |
 | 0.3.0 | Merging several tasks and shipping them together (integration and release), handling tangled changes, a "verification done" mark | Planned |
 | 0.4.0 | Waiting ledger and batched review (the human handles piled-up decisions at a time they choose) | Planned |
 | 0.5.0 | Patrol and alerts (finding stalled sessions first) | Planned |

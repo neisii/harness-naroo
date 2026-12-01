@@ -15,6 +15,7 @@ design-notes/tasks/release-0.2.0/checklist.md의 관문 2가 정본이다. 읽�
   6. 작업 기록                            — design-notes/tasks/*/에 blueprint.md·completion-report.md, 보고서에 새 맥락 재검증
   7. 플러그인 검증                        — `claude plugin validate .` (명령이 없으면 건너뜀)
   8. 이미지                              — 공식 디렉터리가 받는 형식(PNG·JPEG·GIF·WebP·ICO) 밖의 이미지, 어디서도 쓰이지 않는 이미지
+  9. 사전 사본                            — 번역투 사전 정본(design-notes)과 스킬 배포본이 글자까지 같은가
 
 각 항목은 통과/실패/건너뜀과 근거를 출력하고, 실패가 하나라도 있으면 종료 코드 1로 끝난다.
 """
@@ -33,8 +34,6 @@ KNOWN_LINT_FP = [
     ('논제-backlog.md', None),
     ('QUICKSTART.md', None),
     ('README.md', '당신'),
-    ('12단계-워크트리사용규칙.md', '조립'),
-    ('00-핵심규칙요약.md', '조립'),
     ('seosul-lint/SKILL.md', None),        # 린터가 잡는 단어를 예로 든 문서
 ]
 
@@ -180,6 +179,8 @@ def check_lint():
     linter = os.path.join(ROOT, 'skills', 'seosul-lint', 'seosul_lint.py')
     targets = [os.path.join(ROOT, x) for x in ('README.md', 'docs', 'rules', 'skills')]
     r = subprocess.run([sys.executable, linter] + targets, capture_output=True, text=True)
+    if r.returncode != 0 or r.stderr.strip():
+        return False, ['서술 린터가 오류나 경고로 끝남(종료 코드 %d):' % r.returncode] + ['  ' + l for l in r.stderr.strip().splitlines()[:10]]
     hits = [l for l in r.stdout.splitlines() if re.match(r'^\S+:\d+ \[', l)]
     real = []
     for h in hits:
@@ -232,6 +233,17 @@ def check_tasks():
     return False, bad
 
 
+def check_dict_sync():
+    """번역투 사전 정본(design-notes)과 스킬 배포본이 글자까지 같은지."""
+    a = os.path.join(ROOT, 'design-notes', '번역투-교정사전.md')
+    b = os.path.join(ROOT, 'skills', 'seosul-lint', '번역투-교정사전.md')
+    if not (os.path.isfile(a) and os.path.isfile(b)):
+        return False, ['사전 파일이 없음: %s' % ', '.join(rel(p) for p in (a, b) if not os.path.isfile(p))]
+    if read(a) == read(b):
+        return True, ['정본과 스킬 배포본이 같음']
+    return False, ['정본(%s)과 스킬 배포본(%s)이 다름 — 정본을 배포본에 복사' % (rel(a), rel(b))]
+
+
 def check_validate():
     try:
         r = subprocess.run(['claude', 'plugin', 'validate', ROOT], capture_output=True, text=True, timeout=120)
@@ -256,6 +268,7 @@ def main():
         ('6 작업 기록', check_tasks),
         ('7 플러그인 검증', check_validate),
         ('8 이미지', lambda: check_images(files)),
+        ('9 사전 사본', check_dict_sync),
     ]
     failed = 0
     for title, fn in checks:
