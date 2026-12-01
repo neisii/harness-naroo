@@ -1,4 +1,4 @@
-# AI-DLC Harness (naroo)
+# HarnessNaroo — AI-DLC Harness
 
 [한국어](./README.md) · **English**
 

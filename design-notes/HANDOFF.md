@@ -156,7 +156,7 @@
 
 판단이 안 서면(사용자가 직접 설치·업데이트했을 수 있음) 사용자에게 묻고 적는다. 다음 세션은 SessionStart 훅 안내 2번에 따라 이 줄을 읽는다.
 
-리로드: 불필요 (2026-11-30 seosul-lint 예외어 기능·사전 예외어 표, 저작자 영문 표기 `BAEK Gahui`, 사전 46~48번이 저장소에 들어갔지만 `plugin.json` 버전을 올리지 않아 설치본 0.2.1에는 없다 — 지금 리로드해도 바뀌는 것 없음. 반영하려면 버전 올림(0.2.2) → PR·병합 → 태그 → `claude plugin update` → `/reload-plugins`). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
+리로드: 불필요 (2026-12-01 `plugin.json` displayName "HarnessNaroo", 2026-11-30 seosul-lint 예외어 기능·사전 예외어 표, 저작자 영문 표기 `BAEK Gahui`, 사전 46~48번이 저장소에 들어갔지만 `plugin.json` 버전을 올리지 않아 설치본 0.2.1에는 없다 — 지금 리로드해도 바뀌는 것 없음. 반영하려면 버전 올림(0.2.2) → PR·병합 → 태그 → `claude plugin update` → `/reload-plugins`). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
 
 **현재 상태(2026-11-30 월):** `main`은 원격과 같음. 비공개 포트폴리오 저장소에서 원래 사업(SI) 사실을 스킬 인벤토리로 다듬으며 하네스 공개 문서와 다른 곳이 나와 고침(모두 문서, 플러그인 버전 영향 없음).
 - PR #12(`87dc052`): README·README.en·docs/overview-en을 원래 사업 사실에 맞춤 — 화면 34개는 "납품"이 아니라 구현을 한 달가량 앞당김(검증은 26개까지), 규칙 문서 13개, 역할 세션 7개(결정·규칙 관리·도구 제작 등)+서비스별 구현 세션(원래 시스템은 MSA, 서비스마다 별도 Spring Boot 프로젝트), overview-en의 시나리오 분류 C(미구현)는 제외가 아니라 나중에 일괄 구현, 병목은 removed → eased. 사실 원장은 비공개 포트폴리오 저장소 `facts/ai-dlc-si.md`.
@@ -164,9 +164,9 @@
 - PR(저작자 표기): 저작자 영문 표기 `Baek Ga-hui` → 여권식 `BAEK Gahui`(README·README.en·NOTICE·plugin.json·marketplace.json·스킬·예제 머리말 23곳, 사용자 결정 2026-11-30). 지난 작업 기록(design-notes/tasks)은 기록이라 그대로. 설치본은 다음 버전 올림 때 반영.
 - 알아 둘 것: `buyer-portal`·`contract-service` 같은 서비스 이름은 공개 때 익명화한 자리 표시 이름이다(NOTICE.md). 원래 이름처럼 인용하지 않는다.
 - (완료, 2026-11-30, PR #16 병합 `1772c83`) seosul-lint 경계 오탐: 사전에 `## 예외어` 표를 두고, 린터가 그 말 안에 든 금칙어를 건너뛴다(`구분해`·`충분해`의 분해, `검증분`의 증분, `부분배`의 분배, `레버리지`의 레버). 같은 줄의 진짜 금칙어는 그대로 잡는다(selftest에 넣음). 이 절이 없는 다른 팀 사전도 그대로 돈다. 저장소 전체 오탐 102→92건(빠진 10건 모두 경계 오탐), `release_check.py` 알려진 오탐 목록에서 3줄 뺌, 실패 0. 스킬 코드가 바뀌어 설치본 반영에는 버전 올림이 필요.
-- 표시 이름(사용자 결정 2026-11-30): 하네스를 사람에게 소개할 때는 **HarnessNaroo**로 쓴다(MarkNaroo와 같은 꼴). 경력 PDF·사례 사이트·블로그·프로필은 바꿈. 저장소 이름·주소·설치 명령(`neisii/harness-naroo`, `ai-dlc-harness@harness-naroo`)은 그대로. 이 저장소의 README·문서는 아직 `harness-naroo` 표기 — 넓힐지는 사용자와 정한다.
+- 표시 이름(사용자 결정 2026-11-30): 하네스를 사람에게 소개할 때는 **HarnessNaroo**로 쓴다(MarkNaroo와 같은 꼴). 경력 PDF·사례 사이트·블로그·프로필은 바꿈. 저장소 이름·주소·설치 명령(`neisii/harness-naroo`, `ai-dlc-harness@harness-naroo`)은 그대로. 이 저장소에도 넓힘(2026-12-01): README·README.en 제목("HarnessNaroo — AI-DLC 하네스/Harness"), NOTICE 첫 줄, `plugin.json` displayName "HarnessNaroo", `marketplace.json` 설명("Marketplace for HarnessNaroo, a Claude Code plugin for AI-driven development built from real SI project experience."), docs/overview-en 제목, CLAUDE.md 제목, 설계 노트 00·01의 이름. 식별자(저장소·마켓 이름 `harness-naroo`, 플러그인 이름 `ai-dlc-harness`, 주소·설치 명령·저작권 머리말 주소)와 지난 기록(HANDOFF·tasks·논의 정리, 00의 인용 질문)은 그대로.
 - 같은 날 하네스 밖(비공개 포트폴리오)에서 경력 서류를 고침. 하네스 쪽에 남길 것은 하나: 사실 질문을 할 때는 프로젝트 이름과 서류 속 위치를 함께 적는다(메모리 [[fact-question-name-the-project]]).
-- 다음 하네스 작업은 사용자와 정한다. 후보는 T17~T21, 0.3.0, 0.2.2 패치(위 변경을 설치본에 반영), HarnessNaroo 표기를 하네스 문서에 넓힐지.
+- 다음 하네스 작업은 사용자와 정한다. 후보는 T17~T21, 0.3.0, 0.2.2 패치(위 변경과 displayName을 설치본에 반영).
 
 **현재 상태(2026-11-23 월, 세션 마감):** `main`은 원격과 같음. 2026-11-22 낮에 하네스 쪽 변경 두 건이 들어감(모두 문서·설계 노트, 플러그인 버전·설치본 영향 없음).
 - PR #7(`d9027b7`): 바탕 사업 분야를 "준공공 커머스 차세대"로 통일(README·README.en·docs/overview-en·`plugin.json` 설명·NOTICE.md). `plugin.json` 설명은 버전을 올리지 않아 설치본에는 다음 판에서 반영된다.

@@ -4,7 +4,7 @@
     "name": "BAEK Gahui (neisii)",
     "url": "https://github.com/neisii"
   },
-  "description": "neisii's AI-DLC harness — a reusable Claude Code harness distilled from a real SI project.",
+  "description": "Marketplace for HarnessNaroo, a Claude Code plugin for AI-driven development built from real SI project experience.",
   "plugins": [
     {
       "name": "ai-dlc-harness",
