@@ -5,6 +5,7 @@
 ## 1. 한눈에
 
 - **0.2.0 출시(2026-11-22):** PR #1을 merge commit으로 main에 병합(`13dff21`), 태그 `v0.2.0` push. 출시 절차 5(마켓을 GitHub로 되돌리고 재설치)도 끝. 4(공식 디렉터리)는 **포기로 닫음(사용자 결정, 2026-11-22)**: 플러그인 폴더 안 스크립트는 Verified 조직만 받음 → 직접 설치로만 배포. 축소판(T16)도 닫음, 근거는 T16에. 쓰이지 않던 SVG 7개는 PR #2로 지움. 설치 명령 두 곳(규칙 2단계·claude-update-check)은 공식 설치 안내 링크로 바꿈 — GitHub 마켓이라 설치본에 반영하려면 버전을 올려야 함(다음 패치 0.2.1). 이후 작업은 main에서.
+- **0.2.2 출시(2026-12-01):** PR #19를 merge commit으로 병합(`1343502`), 태그 `v0.2.2`, GitHub Release 노트(첫 Release), 설치본 `claude plugin update`로 0.2.1→0.2.2. 브랜치 `0.2.2`는 출시 기록으로 보존. 내용: seosul-lint 예외어(PR #16)·사전 46~48·표시 이름 HarnessNaroo·저작자 BAEK Gahui·문서 사실 맞춤·README 망분리 배경(T17)·README 버전 표 0.2.x·규칙 00·12 "직접 조립"→"직접 실행"·`release_check.py` 9번 사전 사본 대조와 린터 오류·경고면 3번 실패. 새 맥락 재검증 1차 조건부(QUICKSTART 린터 예시가 예외어 뒤 출력과 다름) → 고침 → 2차 통과. PR 병합이 자동 모드 분류기에 한 번 막혀(출시 판, 명령을 한 줄에 이어 보냄) 사용자 결정으로 `.claude/settings.local.json`에 `Bash(gh pr merge:*)` 허용(비추적, `git push`와 같은 방식).
 - **0.2.1 출시(2026-11-22):** PR #4를 merge commit으로 병합(`961e725`), 태그 `v0.2.1`, 설치본 `claude plugin update`로 0.2.0→0.2.1(쓰는 세션은 `/reload-plugins`). 브랜치 `0.2.1`은 출시 기록으로 보존. 내용: backlog T15(session-stall-check가 창 대기·답 대기·답 대기 중 프로세스 없음을 구분, 시험 세션으로 실측, 재검증이 pid 없는 blocked 회귀를 잡아 고침), `release_check.py` 보강(앵커 대조·이미지 점검, 기존의 깨진 T9 앵커를 잡음), 0.2.0 뒤 들어간 설치 명령 링크. 패치 절차는 셋: release_check 통과 · 바뀐 부분 새 맥락 재검증 · 버전 → PR·병합 → 태그 → `claude plugin update`. 기록 `tasks/session-stall-check-waitingfor/`.
 - **레포:** github.com/neisii/harness-naroo (공개, `main`). 작업 브랜치 `0.2.0`(2026-11-21 밤 관문 3 고칠 거리 처리까지 푸시, 원격과 같음). push는 사용자 요청 때만. 관문 3 실전 예제 저장소: github.com/neisii/gate3-trial(공개).
 - **두 층:** (a) 공개 플러그인 — 스킬 15개(`skills/`) + `rules/`(S 차세대 하네스 정본). (b) `design-notes/` — 하네스 **다음 버전** 설계 방법론.
@@ -156,7 +157,7 @@
 
 판단이 안 서면(사용자가 직접 설치·업데이트했을 수 있음) 사용자에게 묻고 적는다. 다음 세션은 SessionStart 훅 안내 2번에 따라 이 줄을 읽는다.
 
-리로드: 불필요 (2026-12-01 `plugin.json` displayName "HarnessNaroo", 2026-11-30 seosul-lint 예외어 기능·사전 예외어 표, 저작자 영문 표기 `BAEK Gahui`, 사전 46~48번이 저장소에 들어갔지만 `plugin.json` 버전을 올리지 않아 설치본 0.2.1에는 없다 — 지금 리로드해도 바뀌는 것 없음. 반영하려면 버전 올림(0.2.2) → PR·병합 → 태그 → `claude plugin update` → `/reload-plugins`). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
+리로드: 필요 — `/reload-plugins` (2026-12-01 0.2.2 출시, 설치본을 `claude plugin update`로 0.2.1→0.2.2 올림. 이미 떠 있는 세션은 `/reload-plugins`를 쳐야 새 판을 읽는다. 새로 시작하는 세션은 불필요). **GitHub 마켓이라 아래 "설치본은 스냅샷" 절차가 적용된다:** 저장소를 고쳐도 `plugin.json` 버전을 올리고 push → `claude plugin update` → `/reload-plugins`를 해야 설치본에 반영된다.
 
 **현재 상태(2026-11-30 월):** `main`은 원격과 같음. 비공개 포트폴리오 저장소에서 원래 사업(SI) 사실을 스킬 인벤토리로 다듬으며 하네스 공개 문서와 다른 곳이 나와 고침(모두 문서, 플러그인 버전 영향 없음).
 - PR #12(`87dc052`): README·README.en·docs/overview-en을 원래 사업 사실에 맞춤 — 화면 34개는 "납품"이 아니라 구현을 한 달가량 앞당김(검증은 26개까지), 규칙 문서 13개, 역할 세션 7개(결정·규칙 관리·도구 제작 등)+서비스별 구현 세션(원래 시스템은 MSA, 서비스마다 별도 Spring Boot 프로젝트), overview-en의 시나리오 분류 C(미구현)는 제외가 아니라 나중에 일괄 구현, 병목은 removed → eased. 사실 원장은 비공개 포트폴리오 저장소 `facts/ai-dlc-si.md`.
