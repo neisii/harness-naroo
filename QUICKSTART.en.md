@@ -137,11 +137,11 @@ python3 skills/seosul-lint/seosul_lint.py design-notes/
 
 ```
 design-notes/04-브랜치전략-이중실적장부.md:81 [번역투] "도장" → 확정(마일스톤 상태) / 표시(장부에 남기는 마크) ※맥락 따라
-design-notes/05-검증-통합-릴리스결정.md:116 [번역투] "분배" → 나눠주기
+design-notes/08-서술규칙.md:22 [시점] "당신"
 ...
 ```
 
-While these notes were written, this linter caught translationese the author had missed, and the author fixed those spots. Running it now prints seventy-odd lines; most are places where the writing-rule document and the handover notes quote the banned words as examples. The two lines shown above were also checked by a human and kept: one is a deliberate gloss of an old word next to its replacement, the other is a substring of a longer word. The linter only finds; a human decides what to fix. The point is not "is this one output done" but "does it still fit the rules the whole is held to."
+While these notes were written, this linter caught translationese the author had missed, and the author fixed those spots. Running it now prints seventy-odd lines; most are places where the writing-rule document and the handover notes quote the banned words as examples. The two lines shown above were also checked by a human and kept: one is a deliberate gloss of an old word next to its replacement, the other is the writing-rule document quoting a word it bans. When a banned word shows up only because two words are written together (such as "분배" inside "부분배포"), the dictionary's exception table turns it off. The linter only finds; a human decides what to fix. The point is not "is this one output done" but "does it still fit the rules the whole is held to."
 
 ```mermaid
 flowchart LR

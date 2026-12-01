@@ -22,7 +22,7 @@ The harness was used on a real next-generation quasi-public commerce build (2026
 
 The project ran on separate networks for development and deployment. Changes were extracted from commits as files and carried over to the internal network, and work counted as done only once it was live there. So merging happened twice: once on the development network, and again when moving to the internal network. File extraction used a separate tool, [git-deploy-extractor](https://github.com/neisii/git-deploy-extractor).
 
-A rule was added each time. On that project the harness helped **implement 34 screens about a month ahead of schedule** and grew to **13 rule documents, 27 skills, and 31 tools**. It ran 7 role sessions (decisions, rule maintenance, tool building, and others) plus one implementation session per service, with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
+Each time one of these problems came up, a rule was added. On that project the harness helped **implement 34 screens about a month ahead of schedule** and grew to **13 rule documents, 27 skills, and 31 tools**. It ran 7 role sessions (decisions, rule maintenance, tool building, and others) plus one implementation session per service, with a patrol every 10 minutes to find stalled sessions. The public version keeps the core that is not tied to that project. How it was anonymized: [`NOTICE.md`](./NOTICE.md).
 
 ## Who it's for
 
