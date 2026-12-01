@@ -1,4 +1,4 @@
-# AI-DLC Harness — Overview
+# HarnessNaroo (AI-DLC Harness) — Overview
 
 > English companion to the Korean rule documents in [`../rules/`](../rules). This page explains the ideas
 > behind the harness and the real cases that shaped it. For how it was anonymized, see

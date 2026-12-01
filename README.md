@@ -1,4 +1,4 @@
-# AI-DLC 하네스 (naroo)
+# HarnessNaroo — AI-DLC 하네스
 
 **한국어** · [English](./README.en.md) — *English version of this page.*
 
