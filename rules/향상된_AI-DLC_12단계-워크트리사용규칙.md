@@ -131,7 +131,7 @@ WT-01 면제 대상을 제외하고, 어떤 작업이든(화면 구현에 국한
 
 ### WT-11 · 서버 빌드·구동은 `server-ops` 스킬로 한다 (워크트리 여부와 무관)
 
-`gradlew`/`bootRun`을 직접 조립하지 않고 `server-ops` 스킬을 쓴다. 로컬 체크아웃에서 띄울 때도 같다. 서버는 먼저 `server-ops init`으로 설정 파일(`.claude/harness-servers.json`)에 등록한다. `server-ops`는 Spring Boot + Gradle 프로젝트 전용이며, 스킬 문서의 "적용 판단"에서 맞지 않으면 쓰지 않고 환경 차이로 실행할 수 없다고 사람에게 알린다.
+`gradlew`/`bootRun`을 직접 실행하지 않고 `server-ops` 스킬을 쓴다. 로컬 체크아웃에서 띄울 때도 같다. 서버는 먼저 `server-ops init`으로 설정 파일(`.claude/harness-servers.json`)에 등록한다. `server-ops`는 Spring Boot + Gradle 프로젝트 전용이며, 스킬 문서의 "적용 판단"에서 맞지 않으면 쓰지 않고 환경 차이로 실행할 수 없다고 사람에게 알린다.
 
 | 용도 | 명령 | 비고 |
 |---|---|---|

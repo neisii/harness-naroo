@@ -84,7 +84,7 @@
 | 직접 구현하지 않는 프로젝트(member·settlement·catalog)의 `.metrics/`는 커밋하지 않고 버린다. | WT-13 |
 | `git stash push -u`를 pathspec 없이 쓰지 않는다. | CS-07 |
 | 수동 `git worktree add`를 쓰지 않고 `worktree` 스킬(`new_worktree.py`)을 쓴다. 새 브랜치에 업스트림을 설정하지 않는다. | WT-03, WT-04 |
-| 서버 빌드·구동을 `gradlew`/`bootRun`으로 직접 조립하지 않고 `server-ops` 스킬로 한다(Spring Boot + Gradle 전용, 맞지 않는 환경이면 사람에게 알린다). | WT-11 |
+| 서버 빌드·구동을 `gradlew`/`bootRun`으로 직접 실행하지 않고 `server-ops` 스킬로 한다(Spring Boot + Gradle 전용, 맞지 않는 환경이면 사람에게 알린다). | WT-11 |
 | 파일·폴더는 휴지통 이동으로 지우고(영구 삭제는 확인 후), 공용 산출 폴더의 상위 폴더는 통째로 지우거나 비우고 다시 만들지 않는다. 지우는 대신 덮어써서 내용을 없애는 것도 삭제로 본다. | GL-28 |
 | 커밋 메시지에 AI 귀속 문구를 붙이지 않는다(이 팀 결정 — 팀마다 정하고, 금지면 Claude Code `attribution` 설정으로 끈다). | CM-11 |
 | 산출물과 소통 전 과정에서 이모지를 쓰지 않는다(상태·강조는 텍스트로). 과장을 줄이고, 한국어는 seosul-lint로 점검한다. | GL-29 |

@@ -33,8 +33,6 @@ KNOWN_LINT_FP = [
     ('논제-backlog.md', None),
     ('QUICKSTART.md', None),
     ('README.md', '당신'),
-    ('12단계-워크트리사용규칙.md', '조립'),
-    ('00-핵심규칙요약.md', '조립'),
     ('seosul-lint/SKILL.md', None),        # 린터가 잡는 단어를 예로 든 문서
 ]
 
@@ -232,6 +230,17 @@ def check_tasks():
     return False, bad
 
 
+def check_dict_sync():
+    """번역투 사전 정본(design-notes)과 스킬 배포본이 글자까지 같은지."""
+    a = os.path.join(ROOT, 'design-notes', '번역투-교정사전.md')
+    b = os.path.join(ROOT, 'skills', 'seosul-lint', '번역투-교정사전.md')
+    if not (os.path.isfile(a) and os.path.isfile(b)):
+        return False, ['사전 파일이 없음: %s' % ', '.join(rel(p) for p in (a, b) if not os.path.isfile(p))]
+    if read(a) == read(b):
+        return True, ['정본과 스킬 배포본이 같음']
+    return False, ['정본(%s)과 스킬 배포본(%s)이 다름 — 정본을 배포본에 복사' % (rel(a), rel(b))]
+
+
 def check_validate():
     try:
         r = subprocess.run(['claude', 'plugin', 'validate', ROOT], capture_output=True, text=True, timeout=120)
@@ -256,6 +265,7 @@ def main():
         ('6 작업 기록', check_tasks),
         ('7 플러그인 검증', check_validate),
         ('8 이미지', lambda: check_images(files)),
+        ('9 사전 사본', check_dict_sync),
     ]
     failed = 0
     for title, fn in checks:
