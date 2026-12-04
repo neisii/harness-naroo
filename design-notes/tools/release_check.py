@@ -13,9 +13,11 @@ design-notes/tasks/release-0.2.0/checklist.md의 관문 2가 정본이다. 읽�
   4. shebang                              — skills/·examples/의 스크립트 첫 줄
   5. 기밀 토큰                            — .git/secret-blocklist가 있으면 추적·신규 파일 전부(토큰 값은 출력하지 않음)
   6. 작업 기록                            — design-notes/tasks/*/에 blueprint.md·completion-report.md, 보고서에 새 맥락 재검증
+                                            (release-*와 NOTE_DIRS의 메모 폴더는 작업이 아니라 건너뜀)
   7. 플러그인 검증                        — `claude plugin validate .` (명령이 없으면 건너뜀)
   8. 이미지                              — 공식 디렉터리가 받는 형식(PNG·JPEG·GIF·WebP·ICO) 밖의 이미지, 어디서도 쓰이지 않는 이미지
   9. 사전 사본                            — 번역투 사전 정본(design-notes)과 스킬 배포본이 글자까지 같은가
+ 10. 규칙 ID                              — rules/의 규칙 ID 불변식 6개(아래 check_rule_ids)
 
 각 항목은 통과/실패/건너뜀과 근거를 출력하고, 실패가 하나라도 있으면 종료 코드 1로 끝난다.
 """
@@ -214,11 +216,15 @@ def check_secrets(files):
     return False, ['기밀 토큰이 든 파일(토큰 값은 출력하지 않음):'] + ['  ' + h for h in hit]
 
 
+# design-notes/tasks/ 아래에 있지만 구현 작업이 아니라 메모를 모아 둔 폴더(청사진·완료보고서가 없음).
+NOTE_DIRS = ['외부자료-검토']
+
+
 def check_tasks():
     bad, n = [], 0
     for d in sorted(glob.glob(os.path.join(ROOT, 'design-notes', 'tasks', '*', ''))):
         name = os.path.basename(os.path.dirname(d))
-        if name.startswith('release-'):
+        if name.startswith('release-') or name in NOTE_DIRS:
             continue
         n += 1
         bp, cr = os.path.join(d, 'blueprint.md'), os.path.join(d, 'completion-report.md')
@@ -253,6 +259,155 @@ def check_validate():
     return r.returncode == 0, ['claude plugin validate 종료 코드 %d' % r.returncode] + ['  ' + l for l in last]
 
 
+# ── 10. 규칙 ID 불변식 ─────────────────────────────────────────────
+# 규칙 ID는 두 글자 접두어 + 두 자리 번호(CS-01). 정의는 `### CS-01 · …` 제목이나 ID만 든 표 칸 `| GL-09 |`.
+RID = r"(?<![A-Za-z])([A-Z]{2})-(\d{2})(?!\d)"
+RID_DEF = [re.compile(r"^### " + RID), re.compile(r"^\|\s*" + RID + r"\s*\|")]
+# 범위는 공백 없이 붙여 쓴 것만: CS-01~05 · CS-01~CS-05 · 열린 범위 CS-01~ / 가운뎃점 나열: CM-04·05·06
+RID_RANGE = re.compile(RID + r"~(?:([A-Z]{2})-)?(\d{2}(?!\d))?")
+RID_DOTS = re.compile(RID + r"((?:·\d{2}(?!\d))+)")
+# 체크리스트 예외는 체크리스트 절 안에, 이유를 붙여: <!-- 체크리스트 제외: CM-10 — 이유 -->
+RID_EXEMPT_ANY = re.compile(r"<!--\s*체크리스트 제외:")
+RID_EXEMPT = re.compile(r"<!--\s*체크리스트 제외:\s*" + RID + r"\s*—\s*(?!-->)\S")  # 이유가 비면(`— -->`) 안 됨
+
+
+def rule_ids_in(text, max_no, open_range=True):
+    """문장이 부르는 규칙 ID 집합과 잘못 적은 범위 목록.
+    범위·가운뎃점 나열은 펼친다. 열린 범위(CS-01~)는 open_range=True일 때만 그 접두어의 끝 번호까지 펼친다."""
+    out, errs = set(), []
+    for m in RID_RANGE.finditer(text):
+        p, a, p2, b = m.group(1), int(m.group(2)), m.group(3), m.group(4)
+        if p2 and p2 != p:
+            errs.append('접두어가 다른 범위 %s' % m.group(0))
+            continue
+        if b is None:
+            if not open_range:
+                continue
+            b = max_no.get(p, a)
+        else:
+            b = int(b)
+        if b < a:
+            errs.append('거꾸로 적은 범위 %s' % m.group(0))
+            continue
+        out |= {'%s-%02d' % (p, n) for n in range(a, b + 1)}
+    for m in RID_DOTS.finditer(text):
+        out |= {'%s-%s' % (m.group(1), n) for n in m.group(3).split('·') if n}
+    for m in re.finditer(RID, text):
+        out.add('%s-%s' % m.groups())
+    return out, errs
+
+
+def outside_code(lines):
+    """(줄 번호, 줄) 가운데 코드 블록(``` 또는 ~~~) 밖의 것만."""
+    fence = None
+    for n, line in enumerate(lines, 1):
+        t = line.lstrip()
+        if fence is None and t.startswith(('```', '~~~')):
+            fence = t[:3]
+            continue
+        if fence is not None:
+            if t.startswith(fence):
+                fence = None
+            continue
+        yield n, line
+
+
+def checklist_section(lines):
+    """`## 체크리스트` 제목부터 다음 `# `·`## ` 제목 전까지의 (줄 번호, 줄).
+    코드 블록 안과 여러 줄 HTML 주석(<!-- … -->) 안의 줄은 뺀다. 한 줄짜리 주석(예외 주석)은 남긴다."""
+    out, on, in_comment = [], False, False
+    for n, line in outside_code(lines):
+        if line.startswith(('# ', '## ')):
+            on = line.rstrip() == '## 체크리스트'
+            in_comment = False
+            continue
+        if not on:
+            continue
+        if in_comment:
+            if '-->' in line:
+                in_comment = False
+            continue
+        if '<!--' in line and '-->' not in line.split('<!--', 1)[1]:
+            in_comment = True
+            continue
+        out.append((n, line))
+    return out
+
+
+def check_rule_ids():
+    """I1 한 ID는 한 곳에서만 정의 · I2 한 접두어는 한 문서에만 · I3 빈 번호 없음 ·
+    I4 정의된 ID는 같은 문서 `## 체크리스트` 절의 `- [ ]` 줄에 있음(같은 절의 이유 붙은 예외 주석 허용) ·
+    I5 공개 문서가 부르는 ID는 정의돼 있음(아는 접두어만, 잘못 적은 범위도 실패) · I6 README 단계 표의 접두어 = 정의된 접두어"""
+    rules = sorted(glob.glob(os.path.join(ROOT, 'rules', '*.md')))
+    defs, pfx = {}, {}
+    for f in rules:
+        for _, line in outside_code(read(f).splitlines()):
+            m = RID_DEF[0].match(line) or RID_DEF[1].match(line)
+            if m:
+                i = '%s-%s' % m.groups()
+                defs.setdefault(i, []).append(rel(f))
+                pfx.setdefault(m.group(1), set()).add(rel(f))
+    if not defs:
+        return False, ['rules/에서 규칙 ID 정의를 하나도 찾지 못함 — 정의 형식이 바뀌었는지 확인']
+    max_no = {}
+    for i in defs:
+        p, n = i.split('-')
+        max_no[p] = max(max_no.get(p, 0), int(n))
+    bad = []
+    bad += ['I1 두 곳에서 정의: %s %s' % (i, fs) for i, fs in sorted(defs.items()) if len(fs) > 1]
+    bad += ['I2 여러 문서에서 정의된 접두어: %s %s' % (p, sorted(fs)) for p, fs in sorted(pfx.items()) if len(fs) > 1]
+    for p, mx in sorted(max_no.items()):
+        gap = sorted(set(range(1, mx + 1)) - {int(i.split('-')[1]) for i in defs if i.startswith(p + '-')})
+        if gap:
+            bad.append('I3 빈 번호: %s %s' % (p, gap))
+    for f in rules:
+        lines = read(f).splitlines()
+        mine = {i for i, fs in defs.items() if rel(f) in fs}
+        section = checklist_section(lines)
+        in_section = {n for n, _ in section}
+        exempt = set()
+        for n, line in outside_code(lines):
+            if not RID_EXEMPT_ANY.search(line):
+                continue
+            m = RID_EXEMPT.search(line)
+            if n not in in_section:
+                bad.append('I4 체크리스트 절 밖의 예외 주석: %s:%d' % (rel(f), n))
+            elif not m:
+                bad.append('I4 예외 주석 형식이 틀림(ID와 "— 이유" 필요): %s:%d' % (rel(f), n))
+            elif '%s-%s' % m.groups() not in mine:
+                bad.append('I4 이 문서에 없는 ID를 체크리스트에서 제외함: %s:%d %s-%s' % ((rel(f), n) + m.groups()))
+            else:
+                exempt.add('%s-%s' % m.groups())
+        if not mine:
+            continue
+        listed = set()
+        for n, line in section:
+            if line.lstrip().startswith('- [ ]'):
+                ids, errs = rule_ids_in(line, max_no, open_range=False)
+                listed |= ids
+                bad += ['I4 %s: %s:%d' % (e, rel(f), n) for e in errs]
+        for i in sorted(exempt & listed):
+            bad.append('I4 체크리스트에 있는 ID를 예외로도 적음: %s %s' % (rel(f), i))
+        missing = sorted(mine - listed - exempt)
+        if missing:
+            bad.append('I4 체크리스트에 없음: %s %s' % (rel(f), missing))
+    public = rules + sorted(glob.glob(os.path.join(ROOT, 'docs', '**', '*.md'), recursive=True)) \
+        + sorted(glob.glob(os.path.join(ROOT, 'skills', '*', 'SKILL.md'))) + sorted(glob.glob(os.path.join(ROOT, '*.md')))
+    for f in public:
+        for n, line in enumerate(read(f).splitlines(), 1):
+            ids, errs = rule_ids_in(line, max_no)
+            bad += ['I5 %s: %s:%d' % (e, rel(f), n) for e in errs if e.split()[-1].split('-')[0] in pfx]
+            for i in sorted(ids):
+                if i.split('-')[0] in pfx and i not in defs:
+                    bad.append('I5 정의되지 않은 ID를 부름: %s:%d %s' % (rel(f), n, i))
+    table = set(re.findall(r'^\|\s*\d+\s*\|\s*`([A-Z]{2})`', read(os.path.join(ROOT, 'README.md')), re.M))
+    if table != set(pfx):
+        bad.append('I6 README 단계 표와 규칙 접두어가 다름: 표에만 %s, 규칙에만 %s'
+                   % (sorted(table - set(pfx)), sorted(set(pfx) - table)))
+    if not bad:
+        return True, ['규칙 ID %d개·접두어 %d개, 불변식 6개(I1~I6) 통과' % (len(defs), len(pfx))]
+    return False, bad[:40] + (['… 외 %d건' % (len(bad) - 40)] if len(bad) > 40 else [])
+
 def main():
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -269,6 +424,7 @@ def main():
         ('7 플러그인 검증', check_validate),
         ('8 이미지', lambda: check_images(files)),
         ('9 사전 사본', check_dict_sync),
+        ('10 규칙 ID', check_rule_ids),
     ]
     failed = 0
     for title, fn in checks:
