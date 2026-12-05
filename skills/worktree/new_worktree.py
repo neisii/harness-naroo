@@ -11,8 +11,12 @@ What it does:
       - --base omitted: "<first segment of --branch>/main" (e.g. team-a/main);
         if that local branch does not exist, falls back to "main" and says so.
   1b. git fetch origin <base> (30 s timeout, no interactive prompt). A fetch
-      failure (expired login, no network, no remote) STOPS the script. If the
+      failure (expired login, no network) STOPS the script. If the
       local <base> is behind origin/<base> it STOPS too, creating nothing (WT-03).
+      A clone with no remote at all cannot be behind a remote: the fetch and
+      the behind-check are skipped, and the script says so. A clone whose
+      remotes exist but none is named 'origin' STOPS, creating nothing (WT-03
+      checks against origin).
       --local-base: the base exists only in this clone (e.g. a stacked branch not
       pushed yet). Still fetches; proceeds only if origin answers "no such
       branch", then skips the behind-check. If the branch is on origin, it
@@ -24,6 +28,9 @@ What it does:
   5.  git checkout <branch>
   6.  worktree .claude/settings.local.json  ->  env PRJ_METRICS_DIR (ledger outside repo)
       --no-metrics: skip this step (team declared "no metrics ledger", env value A).
+      --pin-cwd: also env CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1, so a session
+      started in this worktree returns to it after every Bash call (a `cd` does
+      not carry over). Existing keys in the file are kept (merged).
   7.  print verification (branch -vv, sparse list, paths)
 
 It does NOT commit, push, delete anything, create docs, or touch existing
@@ -85,6 +92,10 @@ def main() -> None:
                     help="--base exists only in this clone (not pushed); checks origin, then skips the behind-check (refuses if the branch is on origin)")
     ap.add_argument("--no-metrics", action="store_true",
                     help="do not write PRJ_METRICS_DIR (team has no metrics ledger, env value A)")
+    ap.add_argument("--pin-cwd", action="store_true",
+                    help="also write env CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1 to the worktree's "
+                         ".claude/settings.local.json (a session started there returns to the worktree "
+                         "after every Bash call)")
     a = ap.parse_args()
 
     # ---- 1. pre-checks ----------------------------------------------------
@@ -125,46 +136,55 @@ def main() -> None:
              f"cannot be committed by accident. Report to the human.")
 
     # ---- 1b. remote check (WT-03) -----------------------------------------
-    # Always ask the remote. --local-base only accepts the specific answer
-    # "this branch is not on origin"; any other fetch failure still stops.
-    try:
-        f = git(proj, "fetch", "origin", base, check=False, timeout=30, c_locale=True)
-    except subprocess.TimeoutExpired:
-        fail(f"git fetch did not finish within 30 s. Nothing was created. The login may have expired: "
-             f"ask the human to run '! git -C {proj} fetch' once, then run this script again.")
-    err = (f.stderr or f.stdout).strip()
-    not_on_remote = f.returncode != 0 and "couldn't find remote ref" in err
-
-    if a.local_base:
-        if f.returncode == 0:
-            fail(f"--local-base was given, but {base} exists on origin. Nothing was created. "
-                 f"Run again without --local-base so the behind-check applies (WT-03).")
-        if not not_on_remote:
-            fail(f"git fetch failed. Nothing was created. If the login expired, ask the human to run "
-                 f"'! git -C {proj} fetch' once, then run this script again.\n{err}")
-        print(f"[note] --local-base: {base} is not on origin (checked); behind-check skipped.")
-        if git(proj, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{base}",
-               check=False).returncode == 0:
-            print(f"[note] a stale origin/{base} ref remains in this clone (the remote branch is gone). "
-                  f"Ignored. Cleaning it ('git remote prune origin') is the human's call.")
+    # Ask origin whenever this clone has remotes. --local-base only accepts the
+    # specific answer "this branch is not on origin"; any other fetch failure
+    # still stops. A clone with no remote at all has nothing to be behind: skip.
+    remotes = git(proj, "remote").stdout.split()
+    if not remotes:
+        print("[note] this clone has no remote at all: fetch and behind-check skipped (WT-03). "
+              "If this repository should have a remote, ask the human before working in the new worktree.")
+    elif "origin" not in remotes:
+        fail(f"this clone has remotes ({', '.join(remotes)}) but none is named 'origin'. Nothing was created. "
+             f"WT-03 checks the base branch against origin: ask the human which remote to use.")
     else:
-        if f.returncode != 0:
-            hint = ""
-            if not_on_remote:
-                hint = (f"\n[hint] {base} is not on origin. If it is a local-only branch on purpose "
-                        f"(e.g. a stacked branch not pushed yet), run again with --local-base, "
-                        f"or ask the human to push it first. Do not use a manual 'git worktree add' (WT-03).")
-            fail(f"git fetch failed. Nothing was created. If the login expired, ask the human to run "
-                 f"'! git -C {proj} fetch' once, then run this script again.\n{err}{hint}")
-        if git(proj, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{base}",
-               check=False).returncode == 0:
-            behind = int(git(proj, "rev-list", "--count", f"{base}..origin/{base}").stdout.strip() or "0")
-            if behind > 0:
-                fail(f"local {base} is {behind} commit(s) behind origin/{base}. Nothing was created. "
-                     f"Do not update the local base branch on your own: ask the human (or qa-master) first (WT-03).")
-            print(f"[ok] {base} is not behind origin/{base}")
+        try:
+            f = git(proj, "fetch", "origin", base, check=False, timeout=30, c_locale=True)
+        except subprocess.TimeoutExpired:
+            fail(f"git fetch did not finish within 30 s. Nothing was created. The login may have expired: "
+                 f"ask the human to run '! git -C {proj} fetch' once, then run this script again.")
+        err = (f.stderr or f.stdout).strip()
+        not_on_remote = f.returncode != 0 and "couldn't find remote ref" in err
+
+        if a.local_base:
+            if f.returncode == 0:
+                fail(f"--local-base was given, but {base} exists on origin. Nothing was created. "
+                     f"Run again without --local-base so the behind-check applies (WT-03).")
+            if not not_on_remote:
+                fail(f"git fetch failed. Nothing was created. If the login expired, ask the human to run "
+                     f"'! git -C {proj} fetch' once, then run this script again.\n{err}")
+            print(f"[note] --local-base: {base} is not on origin (checked); behind-check skipped.")
+            if git(proj, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{base}",
+                   check=False).returncode == 0:
+                print(f"[note] a stale origin/{base} ref remains in this clone (the remote branch is gone). "
+                      f"Ignored. Cleaning it ('git remote prune origin') is the human's call.")
         else:
-            print(f"[note] origin/{base} does not exist; behind-check skipped.")
+            if f.returncode != 0:
+                hint = ""
+                if not_on_remote:
+                    hint = (f"\n[hint] {base} is not on origin. If it is a local-only branch on purpose "
+                            f"(e.g. a stacked branch not pushed yet), run again with --local-base, "
+                            f"or ask the human to push it first. Do not use a manual 'git worktree add' (WT-03).")
+                fail(f"git fetch failed. Nothing was created. If the login expired, ask the human to run "
+                     f"'! git -C {proj} fetch' once, then run this script again.\n{err}{hint}")
+            if git(proj, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{base}",
+                   check=False).returncode == 0:
+                behind = int(git(proj, "rev-list", "--count", f"{base}..origin/{base}").stdout.strip() or "0")
+                if behind > 0:
+                    fail(f"local {base} is {behind} commit(s) behind origin/{base}. Nothing was created. "
+                         f"Do not update the local base branch on your own: ask the human (or qa-master) first (WT-03).")
+                print(f"[ok] {base} is not behind origin/{base}")
+            else:
+                print(f"[note] origin/{base} does not exist; behind-check skipped.")
 
     # ---- 1c. long paths (WT-06) -------------------------------------------
     git(proj, "config", "core.longpaths", "true")
@@ -191,12 +211,17 @@ def main() -> None:
     print("[ok] checked out with sparse patterns")
 
     # ---- 6. settings.local.json (merge, keep existing keys) ---------------
+    settings_path = wt / ".claude" / "settings.local.json"
+    env_add = {}
     if a.no_metrics:
         print("[note] --no-metrics: PRJ_METRICS_DIR not written (no metrics ledger, env value A).")
     else:
         metrics_dir = Path(a.metrics_root) / a.project
         metrics_dir.mkdir(parents=True, exist_ok=True)
-        settings_path = wt / ".claude" / "settings.local.json"
+        env_add["PRJ_METRICS_DIR"] = str(metrics_dir)
+    if a.pin_cwd:
+        env_add["CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR"] = "1"
+    if env_add:
         settings_path.parent.mkdir(parents=True, exist_ok=True)
         data = {}
         if settings_path.exists():
@@ -204,10 +229,13 @@ def main() -> None:
                 data = json.loads(settings_path.read_text(encoding="utf-8")) or {}
             except json.JSONDecodeError:
                 fail(f"existing {settings_path} is not valid JSON; not overwriting. Report to the human.")
-        data.setdefault("env", {})
-        data["env"]["PRJ_METRICS_DIR"] = str(metrics_dir)
+        if not isinstance(data, dict) or not isinstance(data.setdefault("env", {}), dict):
+            fail(f"existing {settings_path} has an unexpected shape (top level or 'env' is not an object); "
+                 f"not overwriting. Report to the human.")
+        data["env"].update(env_add)
         settings_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"[ok] PRJ_METRICS_DIR={metrics_dir} written to {settings_path}")
+        for k, v in env_add.items():
+            print(f"[ok] {k}={v} written to {settings_path}")
 
     # ---- 7. verification output -------------------------------------------
     print("\n--- git branch -vv (this branch must have NO [origin/...] tracking) ---")
@@ -218,7 +246,7 @@ def main() -> None:
     print(git(wt, "sparse-checkout", "list").stdout.rstrip())
     print("--- docs/ present in worktree? (must be False) ---")
     print((wt / "docs").exists())
-    if not a.no_metrics:
+    if env_add:
         print("--- settings.local.json ---")
         print(settings_path.read_text(encoding="utf-8").rstrip())
 
