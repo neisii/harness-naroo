@@ -196,7 +196,7 @@ Each version adds one bundle of features you can turn on or leave off.
 | Version | What | Status |
 |---|---|---|
 | 0.1.x | The discipline one session keeps (human gates, quoted evidence, reversibility check, commit safety, writing rules) | Published |
-| 0.2.x | Splitting work across sessions (small mode), narrow delegation (optional), beginner guidebook; 0.2.1 and 0.2.2 are fix releases | This release (0.2.2) |
+| 0.2.x | Splitting work across sessions (small mode), narrow delegation (optional), beginner guidebook; 0.2.1 to 0.2.3 are fix and refinement releases | This release (0.2.3) |
 | 0.3.0 | Merging several tasks and shipping them together (integration and release), handling tangled changes, a "verification done" mark | Planned |
 | 0.4.0 | Waiting ledger and batched review (the human handles piled-up decisions at a time they choose) | Planned |
 | 0.5.0 | Patrol and alerts (finding stalled sessions first) | Planned |
