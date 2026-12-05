@@ -101,9 +101,9 @@ human (decides)  →  gateway session (relays & watches)  →  worker sessions (
   so deliverables still go to the main checkout's `docs/`. `--pin-cwd` writes
   `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1` to the worktree's `.claude/settings.local.json`: the shell returns to
   the worktree after every Bash call, so a `cd` does not carry over (an environment variable given to the launching
-  shell does not reach a background session). A person must trust the repository once. No
-  `worktree.bgIsolation` setting is needed this way; it is only for the alternative of launching workers from the
-  main checkout. Details: "어디서 띄우나" in the Korean guide.
+  shell does not reach a background session). A person must trust the repository once. Do not add
+  `worktree.bgIsolation` this way (remove it if present): it turns off the guard for the whole repository and is
+  only for the alternative of launching workers from the main checkout. Details: "어디서 띄우나" in the Korean guide.
 - **Permission mode defaults to `auto`** for the gateway and the workers. What must be blocked is blocked
   elsewhere: direct and force pushes to main by GitHub branch protection, and decisions (blueprint, business
   decisions, merge, delegation scope) by the gates in the delegation record rather than by permission prompts.
