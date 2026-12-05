@@ -153,7 +153,7 @@ python3 skills/seosul-lint/seosul_lint.py <문서 폴더>
 | 8 | `AR` | 청사진·완료보고서 같은 산출물의 위치와 형식, 인계 문서 |
 | 9 | `CC` | 공통코드 조사와 후보 제시 |
 | 10 | `TS` | E2E 테스트 시나리오와 테스트 계정 |
-| 11 | `CS` | 커밋 계획 승인, 스테이징 대조, 위험한 git 명령 |
+| 11 | `CS` | 커밋 계획 승인, 스테이징 대조, 수정·검증·커밋 명령 나누기, 위험한 git 명령 |
 | 12 | `WT` | 작업 브랜치·워크트리 만들기, push, 서버 구동 |
 
 ## 들어 있는 것
@@ -181,7 +181,7 @@ python3 skills/seosul-lint/seosul_lint.py <문서 폴더>
 | 경로 | 내용 |
 |---|---|
 | `skills/seosul-lint/` | 한국어 서술 린터. 사전 파일만 바꾸면 다른 팀 규칙에도 씀 |
-| `skills/worktree/` | WT 규칙대로 작업 브랜치 + sparse 워크트리 생성 |
+| `skills/worktree/` | WT 규칙대로 작업 브랜치 + sparse 워크트리 생성. `--pin-cwd`면 작업 폴더 고정 설정까지(실무자를 그 워크트리에서 띄울 때) |
 | `skills/memcheck/` | 서버·테스트 시작 전 여유 메모리 점검 |
 | `skills/server-ops/` | 서버 등록·빌드·구동·종료·상태 조회. Spring Boot + Gradle 프로젝트 전용(맞지 않으면 실행하지 않고 알림) |
 | `skills/safe-delete/` | 영구 삭제 대신 휴지통으로, 보호 폴더 가드 포함 |
