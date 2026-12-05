@@ -47,7 +47,7 @@ governs, not memorized up front. Rule IDs are `<prefix>-<nn>`:
 | 8 | `AR` | Artifact paths, blueprint storage, required completion reports, diagram→HTML |
 | 9 | `CC` | Common-code: survey all sources, present candidates, get a decision |
 | 10 | `TS` | E2E scenario re-verification, test-account provenance |
-| 11 | `CS` | Commit-plan approval, staging diff, dangerous git commands |
+| 11 | `CS` | Commit-plan approval, staging diff, separate edit/verify/commit commands, dangerous git commands |
 | 12 | `WT` | Worktree creation/teardown, server build & ports |
 
 A key discipline: the summary ([`rules/향상된_AI-DLC_00-핵심규칙요약.md`](../rules/향상된_AI-DLC_00-핵심규칙요약.md))
@@ -96,6 +96,14 @@ human (decides)  →  gateway session (relays & watches)  →  worker sessions (
 - **Gateway ≠ worker**, so no session approves its own work.
 - **Workers are separate sessions** (`claude --bg`), not subagents (the `Agent` tool), because they wait for the
   human's approval across several gates.
+- **Workers start in their own task worktree** (tested 2026-12-05, Claude Code 2.1.337). The gateway creates the
+  worktree with the `worktree` skill (`--pin-cwd`) and launches the worker there with `--add-dir=<main checkout>`,
+  so deliverables still go to the main checkout's `docs/`. `--pin-cwd` writes
+  `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1` to the worktree's `.claude/settings.local.json`: the shell returns to
+  the worktree after every Bash call, so a `cd` does not carry over (an environment variable given to the launching
+  shell does not reach a background session). A person must trust the repository once. No
+  `worktree.bgIsolation` setting is needed this way; it is only for the alternative of launching workers from the
+  main checkout. Details: "어디서 띄우나" in the Korean guide.
 - **Permission mode defaults to `auto`** for the gateway and the workers. What must be blocked is blocked
   elsewhere: direct and force pushes to main by GitHub branch protection, and decisions (blueprint, business
   decisions, merge, delegation scope) by the gates in the delegation record rather than by permission prompts.

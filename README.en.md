@@ -153,7 +153,7 @@ Each step is one document, and every rule has an ID (for example `CS-01`). Claud
 | 8 | `AR` | Where and how work products such as blueprints and completion reports are kept, handover documents |
 | 9 | `CC` | Researching common codes and proposing candidates |
 | 10 | `TS` | E2E test scenarios and test accounts |
-| 11 | `CS` | Commit-plan approval, matching staged files to the plan, risky git commands |
+| 11 | `CS` | Commit-plan approval, matching staged files to the plan, separate commands for edit, verify, and commit, risky git commands |
 | 12 | `WT` | Creating work branches and worktrees, push, running servers |
 
 ## What's inside
@@ -181,7 +181,7 @@ Each step is one document, and every rule has an ID (for example `CS-01`). Claud
 | Path | What |
 |---|---|
 | `skills/seosul-lint/` | Korean writing linter; swap the dictionary file to apply another team's rules |
-| `skills/worktree/` | Creates a work branch + sparse worktree per the WT rules |
+| `skills/worktree/` | Creates a work branch + sparse worktree per the WT rules. With `--pin-cwd` it also pins the working directory, for a worker started in that worktree |
 | `skills/memcheck/` | Checks free memory before starting servers or tests |
 | `skills/server-ops/` | Register, build, start, stop, and check servers. Spring Boot + Gradle projects only (it refuses and explains when the project doesn't fit) |
 | `skills/safe-delete/` | Moves to the trash instead of deleting permanently, with guards on protected folders |
