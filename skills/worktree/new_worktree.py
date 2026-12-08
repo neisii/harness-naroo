@@ -135,6 +135,16 @@ def main() -> None:
         fail(f".claude/settings.local.json is NOT git-ignored in {a.project}. Stopping so the env file "
              f"cannot be committed by accident. Report to the human.")
 
+    # Warnings (do not stop; printed now and again at the end).
+    warnings = []
+    if git(proj, "check-ignore", "-q", f".claude/worktrees/{a.name}", check=False).returncode != 0:
+        warnings.append(
+            f".claude/worktrees/ is NOT git-ignored in {a.project}. The new worktree will show up as untracked "
+            f"in the main checkout, and a search from its root will also hit the worktree's copy. Ask the human "
+            f"to git-ignore '.claude/worktrees/' (e.g. a line in .gitignore). Never stage it (no folder or '.' adds, CS-11).")
+    for w in warnings:
+        print(f"[WARN] {w}")
+
     # ---- 1b. remote check (WT-03) -----------------------------------------
     # Ask origin whenever this clone has remotes. --local-base only accepts the
     # specific answer "this branch is not on origin"; any other fetch failure
@@ -254,6 +264,8 @@ def main() -> None:
     if up.returncode == 0 and up.stdout.strip():
         print(f"[WARN] upstream is set ({up.stdout.strip()}). Report to the human; do not unset on your own.")
 
+    for w in warnings:
+        print(f"[WARN] {w}")
     print(f"\nWORKTREE={wt}")
 
 
